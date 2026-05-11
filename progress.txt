@@ -1,0 +1,26 @@
+=== Claude Cat Companion — Ralph Session ralph-cat-001 ===
+Started: 2026-05-09
+Spec: .omc/specs/deep-interview-claude-cat-companion.md
+
+--- ITERATION 1 (COMPLETE) ---
+[DONE] US-001 Project Scaffold — package.json, tsconfig, src structure, npm install OK
+[DONE] US-002 Electron 투명 창 — transparent/frame:false/alwaysOnTop:true, 200x300px
+[DONE] US-003 Hook 서버 — Express POST /event port 3355, HOOK_PORT env var
+[DONE] US-004 IPC 브릿지 — webContents.send + contextBridge catBridge API
+[DONE] US-005 Canvas 캐릭터 — CatRenderer.ts, 3-state RAF loop, 60fps
+[DONE] US-006 상태 머신 — CatStateMachine, thinking→tooluse→done, 3s auto-revert
+[DONE] US-007 말풍선 — Korean tool mapping, CSS opacity fade, 160px max
+[DONE] US-008 Hook 등록 스크립트 — register-hooks.js, dedup, CLAUDE_CONFIG_DIR support
+[DONE] US-009 테스트 — 19/19 Jest tests passed
+[DONE] US-010 빌드 설정 — electron-builder Mac+Win, tsc+esbuild build OK
+
+Architect review: APPROVED (2 low-priority fixes applied — PORT ordering, preTimer leak)
+Deslop pass: removed ipcMain unused import, StateTransition unused interface, origListen dead var
+Post-deslop regression: 19/19 PASS
+
+Architecture decisions:
+- Electron (not Tauri) for cross-platform + Canvas 2D support
+- Express on port 3355 for hook reception
+- contextBridge + ipcRenderer for secure IPC
+- requestAnimationFrame loop for 60fps animation
+- Pure Canvas 2D (no external art assets)

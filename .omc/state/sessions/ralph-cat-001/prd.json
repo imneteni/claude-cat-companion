@@ -1,0 +1,79 @@
+{
+  "project": "Claude Cat Companion",
+  "session": "ralph-cat-001",
+  "spec": ".omc/specs/deep-interview-claude-cat-companion.md",
+  "stories": [
+    {
+      "id": "US-001",
+      "title": "Project Scaffold & Dependencies",
+      "priority": 1,
+      "passes": true,
+      "evidence": "package.json with all deps, tsconfig.json strict:true, src/main/ src/renderer/ src/server/ exist, npm install exit 0"
+    },
+    {
+      "id": "US-002",
+      "title": "Electron 투명 창 (Always-on-Top)",
+      "priority": 2,
+      "passes": true,
+      "evidence": "src/main/index.ts: BrowserWindow({transparent:true,frame:false,alwaysOnTop:true,width:200,height:300}). preload.ts: contextBridge.exposeInMainWorld('catBridge',...)"
+    },
+    {
+      "id": "US-003",
+      "title": "Hook 이벤트 수신 서버 (localhost:3355)",
+      "priority": 3,
+      "passes": true,
+      "evidence": "hookServer.ts: POST /event with { tool, type, timestamp } parsing. HOOK_PORT env var supported. Jest: 5 tests — 200 for valid PreToolUse/PostToolUse, 400 for missing/invalid fields"
+    },
+    {
+      "id": "US-004",
+      "title": "IPC 브릿지 (Main ↔ Renderer)",
+      "priority": 4,
+      "passes": true,
+      "evidence": "emitCatState() uses mainWindow.webContents.send('cat-state-change'). preload.ts exposes catBridge.onStateChange via ipcRenderer.on. App.tsx consumes via window.catBridge.onStateChange"
+    },
+    {
+      "id": "US-005",
+      "title": "Canvas 2D 고양이 캐릭터 렌더링",
+      "priority": 5,
+      "passes": true,
+      "evidence": "CatRenderer.ts: requestAnimationFrame loop, drawHead/drawBody/drawTail/drawPaws. thinking=head tilt+? mark, tooluse=alternating paw bob, done=closed arc eyes+fast tail swing"
+    },
+    {
+      "id": "US-006",
+      "title": "상태 머신 & 자동 복귀",
+      "priority": 6,
+      "passes": true,
+      "evidence": "CatStateMachine: PreToolUse → thinking then tooluse(300ms delay, within 500ms). PostToolUse → done. setTimeout(3000) auto-revert to thinking. Jest: 5 tests with fake timers"
+    },
+    {
+      "id": "US-007",
+      "title": "말풍선 UI",
+      "priority": 7,
+      "passes": true,
+      "evidence": "speechBubble.ts: TOOL_NAME_MAP Korean mapping (Read/Write/Bash/Edit/WebSearch/etc). getBubbleText() returns '완료! ✓' for done. App.tsx: CSS opacity transition 0.3s, maxWidth:160px, overflow:hidden+textOverflow:ellipsis"
+    },
+    {
+      "id": "US-008",
+      "title": "Hook 자동 등록 스크립트",
+      "priority": 8,
+      "passes": true,
+      "evidence": "scripts/register-hooks.js: reads ~/.claude/settings.json, adds PreToolUse+PostToolUse hooks, hasHook() dedup check, console success/skip messages. package.json: 'register-hooks' script"
+    },
+    {
+      "id": "US-009",
+      "title": "테스트 스위트",
+      "priority": 9,
+      "passes": true,
+      "evidence": "jest.config.js exists. 3 test files: hookServer.test.ts(5), stateMachine.test.ts(5), speechBubble.test.ts(9). npm test: 19/19 passed exit 0"
+    },
+    {
+      "id": "US-010",
+      "title": "빌드 설정 (electron-builder)",
+      "priority": 10,
+      "passes": true,
+      "evidence": "package.json build section: mac dmg + win nsis. npm run build: tsc+esbuild exit 0. README.md in Korean with install/run/arch docs"
+    }
+  ],
+  "completedAt": "2026-05-09",
+  "allPassed": true
+}

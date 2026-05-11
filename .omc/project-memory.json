@@ -1,0 +1,151 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1778307129263,
+  "projectRoot": "/Users/coding1/Documents/omc",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "express",
+        "version": "4.18.2",
+        "category": "backend"
+      },
+      {
+        "name": "esbuild",
+        "version": "0.28.0",
+        "category": "build"
+      },
+      {
+        "name": "jest",
+        "version": "29.7.0",
+        "category": "testing"
+      },
+      {
+        "name": "react",
+        "version": "18.2.0",
+        "category": "frontend"
+      },
+      {
+        "name": "react-dom",
+        "version": "18.2.0",
+        "category": "frontend"
+      }
+    ],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "npm run build 2>&1 && node scripts/register-hooks.js 2>&1",
+    "testCommand": "npm test 2>&1",
+    "lintCommand": null,
+    "devCommand": "npm run dev",
+    "scripts": {
+      "start": "electron dist/main/main/index.js",
+      "dev": "concurrently \"tsc -p tsconfig.main.json -w\" \"node scripts/build-renderer.js --watch\" \"wait-on dist/main/main/index.js && electron dist/main/main/index.js\"",
+      "build:main": "tsc -p tsconfig.main.json",
+      "build:renderer": "node scripts/build-renderer.js",
+      "build": "npm run build:main && npm run build:renderer",
+      "dist": "npm run build && electron-builder",
+      "test": "jest",
+      "register-hooks": "node scripts/register-hooks.js"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": null
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "scripts",
+      "src"
+    ],
+    "gitBranches": null
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "dist": {
+      "path": "dist",
+      "purpose": "Distribution/build output",
+      "fileCount": 0,
+      "lastAccessed": 1778307129247,
+      "keyFiles": []
+    },
+    "scripts": {
+      "path": "scripts",
+      "purpose": "Build/utility scripts",
+      "fileCount": 2,
+      "lastAccessed": 1778307129249,
+      "keyFiles": [
+        "build-renderer.js",
+        "register-hooks.js"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 0,
+      "lastAccessed": 1778307129249,
+      "keyFiles": []
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "src/server/hookServer.ts",
+      "accessCount": 4,
+      "lastAccessed": 1778307469701,
+      "type": "file"
+    },
+    {
+      "path": "scripts/register-hooks.js",
+      "accessCount": 3,
+      "lastAccessed": 1778307515117,
+      "type": "file"
+    },
+    {
+      "path": "src/server/hookServer.test.ts",
+      "accessCount": 2,
+      "lastAccessed": 1778307495686,
+      "type": "file"
+    },
+    {
+      "path": "src/renderer/cat/speechBubble.ts",
+      "accessCount": 1,
+      "lastAccessed": 1778307393172,
+      "type": "file"
+    },
+    {
+      "path": "src/renderer/App.tsx",
+      "accessCount": 1,
+      "lastAccessed": 1778307393268,
+      "type": "file"
+    },
+    {
+      "path": "src/renderer/cat/stateMachine.ts",
+      "accessCount": 1,
+      "lastAccessed": 1778307478665,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

@@ -1,0 +1,7 @@
+{
+  "tool_name": "Bash",
+  "tool_input_preview": "{\"command\":\"gh auth status 2>&1\",\"description\":\"Check GitHub CLI auth status\"}",
+  "error": "Exit code 127\n(eval):1: command not found: gh",
+  "timestamp": "2026-05-11T04:17:26.167Z",
+  "retry_count": 1
+}
