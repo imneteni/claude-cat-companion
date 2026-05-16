@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import * as path from 'path';
 import { startHookServer } from '../server/hookServer';
 
@@ -37,6 +37,13 @@ export function emitCatState(payload: { state: string; toolName: string; type: s
     mainWindow.webContents.send('cat-state-change', payload);
   }
 }
+
+ipcMain.on('move-window', (_event, { dx, dy }: { dx: number; dy: number }) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    const [x, y] = mainWindow.getPosition();
+    mainWindow.setPosition(x + dx, y + dy);
+  }
+});
 
 app.whenReady().then(() => {
   createWindow();

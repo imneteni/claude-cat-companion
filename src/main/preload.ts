@@ -7,4 +7,7 @@ contextBridge.exposeInMainWorld('catBridge', {
   removeStateListener: () => {
     ipcRenderer.removeAllListeners('cat-state-change');
   },
+  moveWindow: (dx: number, dy: number) => {
+    ipcRenderer.send('move-window', { dx, dy });
+  },
 });

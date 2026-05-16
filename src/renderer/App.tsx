@@ -8,6 +8,7 @@ declare global {
     catBridge: {
       onStateChange: (cb: (p: { state: string; toolName: string; type: string }) => void) => void;
       removeStateListener: () => void;
+      moveWindow: (dx: number, dy: number) => void;
     };
   }
 }
@@ -21,6 +22,7 @@ export default function App(): React.ReactElement {
   const [toolName, setToolName] = useState('');
   const [bubbleVisible, setBubbleVisible] = useState(false);
   const bubbleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const dragRef = useRef<{ dragging: boolean }>({ dragging: false });
 
   useEffect(() => {
     if (!canvasRef.current) return;
@@ -45,17 +47,35 @@ export default function App(): React.ReactElement {
       stateMachine.handleEvent(payload);
     });
 
+    // Global drag listeners
+    const onMouseMove = (e: MouseEvent) => {
+      if (!dragRef.current.dragging) return;
+      window.catBridge.moveWindow(e.movementX, e.movementY);
+    };
+    const onMouseUp = () => { dragRef.current.dragging = false; };
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+
     return () => {
       renderer.stop();
       window.catBridge.removeStateListener();
       stateMachine.reset();
+      document.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseup', onMouseUp);
     };
   }, []);
 
   const bubbleText = getBubbleText(catState, toolName);
 
+  const handleMouseDown = (_e: React.MouseEvent) => {
+    dragRef.current.dragging = true;
+  };
+
   return (
-    <div style={{ position: 'relative', width: 200, height: 300 }}>
+    <div
+      onMouseDown={handleMouseDown}
+      style={{ position: 'relative', width: 200, height: 300, cursor: 'grab' }}
+    >
       {/* Speech bubble */}
       <div
         style={{

@@ -1,15 +1,11 @@
 import { CatState } from './stateMachine';
 
-interface AnimationFrame {
-  phase: number; // 0..1 animation phase
-  elapsed: number;
-}
-
 export class CatRenderer {
   private _canvas: HTMLCanvasElement;
   private _ctx: CanvasRenderingContext2D;
   private _state: CatState = 'thinking';
-  private _animFrame: AnimationFrame = { phase: 0, elapsed: 0 };
+  private _elapsed: number = 0;
+  private _phase: number = 0;
   private _lastTime: number = 0;
   private _rafId: number = 0;
   private _tailAngle: number = 0;
@@ -23,7 +19,8 @@ export class CatRenderer {
 
   setState(state: CatState): void {
     this._state = state;
-    this._animFrame = { phase: 0, elapsed: 0 };
+    this._elapsed = 0;
+    this._phase = 0;
   }
 
   start(): void {
@@ -37,9 +34,8 @@ export class CatRenderer {
   private _loop(timestamp: number): void {
     const dt = this._lastTime ? (timestamp - this._lastTime) / 1000 : 0;
     this._lastTime = timestamp;
-    this._animFrame.elapsed += dt;
-    this._animFrame.phase = (this._animFrame.elapsed % 2) / 2; // 0..1 over 2s
-
+    this._elapsed += dt;
+    this._phase = (this._elapsed % 2) / 2;
     this._draw();
     this._rafId = requestAnimationFrame(this._loop.bind(this));
   }
@@ -48,10 +44,8 @@ export class CatRenderer {
     const { width, height } = this._canvas;
     const ctx = this._ctx;
     ctx.clearRect(0, 0, width, height);
-
     const cx = width / 2;
     const cy = height / 2 - 20;
-
     this._drawBody(ctx, cx, cy);
     this._drawHead(ctx, cx, cy);
     this._drawTail(ctx, cx, cy);
@@ -59,18 +53,14 @@ export class CatRenderer {
   }
 
   private _drawHead(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
-    const { phase } = this._animFrame;
-
-    // Head tilt based on state
     let tilt = 0;
-    if (this._state === 'thinking') tilt = Math.sin(phase * Math.PI * 2) * 0.15;
+    if (this._state === 'thinking') tilt = Math.sin(this._phase * Math.PI * 2) * 0.15;
     if (this._state === 'tooluse') tilt = -0.1;
 
     ctx.save();
     ctx.translate(cx, cy - 30);
     ctx.rotate(tilt);
 
-    // Head circle
     ctx.beginPath();
     ctx.arc(0, 0, 32, 0, Math.PI * 2);
     ctx.fillStyle = '#F5A623';
@@ -79,22 +69,16 @@ export class CatRenderer {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Ears
     this._drawEar(ctx, -20, -26, -0.4);
     this._drawEar(ctx, 20, -26, 0.4);
-
-    // Eyes
     this._drawEyes(ctx, 0, -4);
 
-    // Nose & mouth
     ctx.beginPath();
     ctx.arc(0, 8, 4, 0, Math.PI * 2);
     ctx.fillStyle = '#FF8C69';
     ctx.fill();
 
-    // Whiskers
     this._drawWhiskers(ctx);
-
     ctx.restore();
   }
 
@@ -112,7 +96,6 @@ export class CatRenderer {
     ctx.strokeStyle = '#D4881C';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    // Inner ear
     ctx.beginPath();
     ctx.moveTo(0, -4);
     ctx.lineTo(-6, -14);
@@ -124,10 +107,7 @@ export class CatRenderer {
   }
 
   private _drawEyes(ctx: CanvasRenderingContext2D, ox: number, oy: number): void {
-    const { phase } = this._animFrame;
-
     if (this._state === 'done') {
-      // Closed eyes (happy arcs)
       [-12, 12].forEach((x) => {
         ctx.beginPath();
         ctx.arc(ox + x, oy, 7, Math.PI, 0);
@@ -138,7 +118,7 @@ export class CatRenderer {
       return;
     }
 
-    const blink = (Math.floor(this._animFrame.elapsed * 3) % 8 === 0);
+    const blink = Math.floor(this._elapsed * 3) % 8 === 0;
     const eyeH = blink ? 2 : 9;
 
     [-12, 12].forEach((x) => {
@@ -146,9 +126,7 @@ export class CatRenderer {
       ctx.ellipse(ox + x, oy, 6, eyeH, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#1A0A00';
       ctx.fill();
-
       if (!blink) {
-        // Highlight
         ctx.beginPath();
         ctx.arc(ox + x + 2, oy - 3, 2, 0, Math.PI * 2);
         ctx.fillStyle = 'rgba(255,255,255,0.8)';
@@ -156,16 +134,14 @@ export class CatRenderer {
       }
     });
 
-    // Thinking: pupil wanders upward
     if (this._state === 'thinking') {
-      const wanderY = -Math.abs(Math.sin(phase * Math.PI)) * 3;
+      const wanderY = -Math.abs(Math.sin(this._phase * Math.PI)) * 3;
       ctx.beginPath();
       ctx.ellipse(ox - 12, oy + wanderY, 3, 5, 0, 0, Math.PI * 2);
       ctx.fillStyle = '#3A2000';
       ctx.fill();
     }
 
-    // Tool use: determined squint
     if (this._state === 'tooluse') {
       ctx.beginPath();
       ctx.moveTo(ox - 18, oy - 8);
@@ -196,14 +172,11 @@ export class CatRenderer {
   }
 
   private _drawBody(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
-    const { phase } = this._animFrame;
-    let bobY = 0;
-    if (this._state === 'tooluse') bobY = Math.sin(phase * Math.PI * 4) * 3;
+    const bobY = this._state === 'tooluse' ? Math.sin(this._phase * Math.PI * 4) * 3 : 0;
 
     ctx.save();
     ctx.translate(0, bobY);
 
-    // Body oval
     ctx.beginPath();
     ctx.ellipse(cx, cy + 30, 28, 36, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#F5A623';
@@ -212,25 +185,19 @@ export class CatRenderer {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Belly patch
     ctx.beginPath();
     ctx.ellipse(cx, cy + 38, 16, 22, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#FFD580';
     ctx.fill();
 
-    // Paws
     this._drawPaws(ctx, cx, cy);
-
     ctx.restore();
   }
 
   private _drawPaws(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
-    const { phase } = this._animFrame;
-
     if (this._state === 'tooluse') {
-      // Typing paws alternating
-      const leftY = Math.sin(phase * Math.PI * 4) * 6;
-      const rightY = Math.sin(phase * Math.PI * 4 + Math.PI) * 6;
+      const leftY = Math.sin(this._phase * Math.PI * 4) * 6;
+      const rightY = Math.sin(this._phase * Math.PI * 4 + Math.PI) * 6;
       this._drawPaw(ctx, cx - 24, cy + 58 + leftY);
       this._drawPaw(ctx, cx + 24, cy + 58 + rightY);
     } else {
@@ -250,18 +217,14 @@ export class CatRenderer {
   }
 
   private _drawTail(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
-    const { phase } = this._animFrame;
-
     let swingAmp = 0.3;
     if (this._state === 'done') swingAmp = 0.6;
     if (this._state === 'thinking') swingAmp = 0.15;
-
-    this._tailAngle += (Math.sin(phase * Math.PI * 2) * swingAmp - this._tailAngle) * 0.1;
+    this._tailAngle += (Math.sin(this._phase * Math.PI * 2) * swingAmp - this._tailAngle) * 0.1;
 
     ctx.save();
     ctx.translate(cx + 22, cy + 55);
     ctx.rotate(this._tailAngle);
-
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.bezierCurveTo(20, -10, 30, -30, 15, -50);
@@ -270,18 +233,15 @@ export class CatRenderer {
     ctx.lineCap = 'round';
     ctx.stroke();
 
-    // Tail tip
     ctx.beginPath();
     ctx.arc(15, -50, 7, 0, Math.PI * 2);
     ctx.fillStyle = '#FFD580';
     ctx.fill();
-
     ctx.restore();
   }
 
   private _drawThinkingMark(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
-    const { phase } = this._animFrame;
-    const alpha = 0.5 + Math.sin(phase * Math.PI * 2) * 0.5;
+    const alpha = 0.5 + Math.sin(this._phase * Math.PI * 2) * 0.5;
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.font = 'bold 22px Arial';
